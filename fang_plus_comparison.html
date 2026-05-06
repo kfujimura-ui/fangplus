@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FANG+ 財務比較 2025年最新決算</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d4a;
+    --accent: #3b82f6;
+    --accent2: #60a5fa;
+    --green: #10b981;
+    --red: #ef4444;
+    --gold: #f59e0b;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 20px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(59,130,246,0.12) 0%, transparent 70%);
+  }
+  .header h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #fff;
+    position: relative;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(59,130,246,0.2);
+    border: 1px solid rgba(59,130,246,0.4);
+    color: var(--accent2);
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 0.68rem;
+    margin-left: 8px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .header .subtitle {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-top: 6px;
+    position: relative;
+  }
+
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+  .card-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent2);
+  }
+  .card-label { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 14px;
+    background: var(--surface);
+    padding: 4px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .tab {
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-muted);
+    border: none;
+    background: transparent;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+  .tab.active { background: var(--accent); color: #fff; font-weight: 600; }
+  .tab:hover:not(.active) { background: var(--surface2); color: var(--text-dim); }
+
+  .table-wrapper { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+  thead tr { background: var(--surface2); }
+  th {
+    padding: 9px 10px;
+    text-align: right;
+    font-weight: 600;
+    color: var(--text-dim);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th:first-child, th:nth-child(2) { text-align: left; }
+  tbody tr { border-bottom: 1px solid rgba(30,45,74,0.6); transition: background 0.15s; }
+  tbody tr:hover { background: rgba(59,130,246,0.06); }
+  tbody tr.sp500-row { background: rgba(245,158,11,0.05); border-top: 2px solid rgba(245,158,11,0.25); }
+  tbody tr.sp500-row:hover { background: rgba(245,158,11,0.09); }
+  td { padding: 9px 10px; text-align: right; white-space: nowrap; font-size: 0.8rem; }
+  td:first-child {
+    text-align: left;
+    font-weight: 700;
+    color: #fff;
+    font-size: 0.84rem;
+  }
+  td:nth-child(2) {
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent2);
+    font-size: 0.74rem;
+    opacity: 0.85;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .positive { color: var(--green); }
+  .negative { color: var(--red); }
+  .neutral { color: var(--text-dim); }
+  .highlight { color: var(--gold); }
+  .bold { font-weight: 700; }
+
+  .sector-tag {
+    display: inline-block;
+    font-size: 0.6rem;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-weight: 400;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  .tag-ai { background: rgba(139,92,246,0.2); color: #a78bfa; border: 1px solid rgba(139,92,246,0.3); }
+  .tag-cloud { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+  .tag-hw { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+  .tag-consumer { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+
+  .bar-wrap { display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
+  .bar { height: 4px; border-radius: 2px; background: var(--surface2); width: 48px; overflow: hidden; flex-shrink: 0; }
+  .bar-fill { height: 100%; border-radius: 2px; }
+
+  .hidden { display: none; }
+
+  .note-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-top: 14px;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+  .note-box strong { color: var(--text); }
+
+  /* Chart tab */
+  .chart-section { padding: 16px; background: var(--surface); border-radius: 10px; border: 1px solid var(--border); }
+  .chart-block { margin-bottom: 22px; }
+  .chart-title { font-size: 0.73rem; color: var(--text-dim); font-weight: 600; margin-bottom: 8px; letter-spacing: 0.03em; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .bar-label { width: 72px; font-size: 0.7rem; color: var(--text-muted); text-align: right; white-space: nowrap; }
+  .bar-label.sp { color: var(--gold); font-weight: 700; }
+  .bar-track { flex: 1; background: var(--surface2); border-radius: 3px; height: 16px; position: relative; overflow: hidden; }
+  .bar-inner { height: 100%; border-radius: 3px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+  .bar-sp-line { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(245,158,11,0.5); }
+  .bar-value { width: 60px; font-size: 0.7rem; text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>FANG+ 構成銘柄 財務比較 <span class="badge">2026年5月時点</span></h1>
+  <div class="subtitle">NYSE FANG+ Index（2026年3月リバランス後）10社 × 最新決算データ × S&amp;P500平均対比</div>
+</div>
+
+<div class="summary-cards">
+  <div class="card">
+    <div class="card-value">10社</div>
+    <div class="card-label">構成銘柄（均等ウェイト）</div>
+  </div>
+  <div class="card">
+    <div class="card-value" style="color:#10b981">+65%</div>
+    <div class="card-label">最大売上成長（NVDA）</div>
+  </div>
+  <div class="card">
+    <div class="card-value" style="color:#ef4444">227x</div>
+    <div class="card-label">最大PER（PLTR）</div>
+  </div>
+  <div class="card">
+    <div class="card-value" style="color:#f59e0b">31.0x</div>
+    <div class="card-label">S&amp;P500平均PER</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('overview',this)">📊 総合比較</button>
+  <button class="tab" onclick="showTab('valuation',this)">📈 バリュエーション</button>
+  <button class="tab" onclick="showTab('chart',this)">📉 チャート比較</button>
+</div>
+
+<!-- Tab 1: Overview -->
+<div id="tab-overview">
+<div class="table-wrapper">
+<table>
+  <thead>
+    <tr>
+      <th style="text-align:left">銘柄</th>
+      <th style="text-align:left">Ticker</th>
+      <th>FY期間</th>
+      <th>売上高</th>
+      <th>前年比</th>
+      <th>純利益</th>
+      <th>純利益率</th>
+      <th>ROE</th>
+      <th>EPS（希薄化後）</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Meta Platforms<span class="sector-tag tag-ai">SNS/AI</span></td>
+      <td class="mono">META</td>
+      <td class="neutral mono">CY2025</td>
+      <td class="mono">$201.0B</td>
+      <td><span class="positive mono">+22%</span></td>
+      <td class="mono">$60.5B</td>
+      <td><span class="positive mono">30.1%</span></td>
+      <td class="mono">27.8%</td>
+      <td class="mono">$23.49</td>
+    </tr>
+    <tr>
+      <td>Apple<span class="sector-tag tag-consumer">端末/サービス</span></td>
+      <td class="mono">AAPL</td>
+      <td class="neutral mono">FY2025<sup>*1</sup></td>
+      <td class="mono">$416.2B</td>
+      <td><span class="neutral mono">+6.4%</span></td>
+      <td class="mono">$112.0B</td>
+      <td class="mono">26.9%</td>
+      <td><span class="highlight mono bold">151.9%</span></td>
+      <td class="mono">$7.46</td>
+    </tr>
+    <tr>
+      <td>Amazon.com<span class="sector-tag tag-cloud">EC/クラウド</span></td>
+      <td class="mono">AMZN</td>
+      <td class="neutral mono">CY2025</td>
+      <td class="mono">$716.9B</td>
+      <td><span class="neutral mono">+12.4%</span></td>
+      <td class="mono">$77.7B</td>
+      <td class="mono">10.8%</td>
+      <td class="mono">18.9%</td>
+      <td class="mono">$7.17</td>
+    </tr>
+    <tr>
+      <td>Netflix<span class="sector-tag tag-consumer">ストリーミング</span></td>
+      <td class="mono">NFLX</td>
+      <td class="neutral mono">CY2025</td>
+      <td class="mono">$45.2B</td>
+      <td><span class="positive mono">+16%</span></td>
+      <td class="mono">$11.0B</td>
+      <td class="mono">24.3%</td>
+      <td class="mono">~37%</td>
+      <td class="neutral mono">—<sup>*2</sup></td>
+    </tr>
+    <tr>
+      <td>Microsoft<span class="sector-tag tag-cloud">クラウド/AI</span></td>
+      <td class="mono">MSFT</td>
+      <td class="neutral mono">FY2025<sup>*3</sup></td>
+      <td class="mono">$281.7B</td>
+      <td><span class="positive mono">+15%</span></td>
+      <td class="mono">$101.8B</td>
+      <td><span class="positive mono">36.1%</span></td>
+      <td class="mono">29.6%</td>
+      <td class="mono">$13.64</td>
+    </tr>
+    <tr>
+      <td>Alphabet (Google)<span class="sector-tag tag-cloud">広告/クラウド</span></td>
+      <td class="mono">GOOGL</td>
+      <td class="neutral mono">CY2025</td>
+      <td class="mono">$402.8B</td>
+      <td><span class="positive mono">+15%</span></td>
+      <td class="mono">$132.2B</td>
+      <td><span class="positive mono">32.8%</span></td>
+      <td class="mono">~35%</td>
+      <td class="mono">$10.81</td>
+    </tr>
+    <tr>
+      <td>NVIDIA<span class="sector-tag tag-hw">GPU/AI半導体</span></td>
+      <td class="mono">NVDA</td>
+      <td class="neutral mono">FY2026<sup>*4</sup></td>
+      <td class="mono">$215.9B</td>
+      <td><span class="positive bold mono" style="color:#10b981">+65%</span></td>
+      <td class="mono">$120.1B</td>
+      <td><span class="positive bold mono">55.6%</span></td>
+      <td><span class="positive mono">101.5%</span></td>
+      <td class="mono">$4.94</td>
+    </tr>
+    <tr>
+      <td>Broadcom<span class="sector-tag tag-hw">半導体/ソフト</span></td>
+      <td class="mono">AVGO</td>
+      <td class="neutral mono">FY2025<sup>*5</sup></td>
+      <td class="mono">$63.9B</td>
+      <td><span class="positive mono">+24%</span></td>
+      <td class="mono">$23.1B</td>
+      <td><span class="positive mono">36.2%</span></td>
+      <td class="mono">33.4%</td>
+      <td class="mono">$4.77</td>
+    </tr>
+    <tr>
+      <td>Palantir<span class="sector-tag tag-ai">AI/データ分析</span></td>
+      <td class="mono">PLTR</td>
+      <td class="neutral mono">CY2025</td>
+      <td class="mono">$4.5B</td>
+      <td><span class="positive mono">+56%</span></td>
+      <td class="mono">$1.6B</td>
+      <td class="mono">35.7%</td>
+      <td class="mono">26.0%</td>
+      <td class="mono">$0.63</td>
+    </tr>
+    <tr>
+      <td>Micron Technology<span class="sector-tag tag-hw">DRAM/HBM</span></td>
+      <td class="mono">MU</td>
+      <td class="neutral mono">FY2025<sup>*6</sup></td>
+      <td class="mono">$37.4B</td>
+      <td><span class="positive mono">+49%</span></td>
+      <td class="mono">$8.5B</td>
+      <td class="mono">22.8%</td>
+      <td class="mono">39.8%</td>
+      <td class="mono">$7.59</td>
+    </tr>
+    <tr class="sp500-row">
+      <td><strong class="highlight">S&amp;P500 平均</strong></td>
+      <td class="highlight mono">参考値</td>
+      <td class="neutral mono">TTM</td>
+      <td class="neutral">—</td>
+      <td class="neutral mono">+5〜7%</td>
+      <td class="neutral">—</td>
+      <td class="neutral mono">~11%</td>
+      <td class="neutral mono">~18%</td>
+      <td class="neutral">—</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div>
+
+<!-- Tab 2: Valuation -->
+<div id="tab-valuation" class="hidden">
+<div class="table-wrapper">
+<table>
+  <thead>
+    <tr>
+      <th style="text-align:left">銘柄</th>
+      <th style="text-align:left">Ticker</th>
+      <th>EPS</th>
+      <th>PER (TTM)</th>
+      <th>S&amp;P500 比</th>
+      <th>PBR (概算)</th>
+      <th>ROE</th>
+      <th>コメント</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Meta</td><td class="mono">META</td>
+      <td class="mono">$23.49</td>
+      <td><div class="bar-wrap"><span class="positive mono">21.2x</span><div class="bar"><div class="bar-fill" style="width:24%;background:#10b981"></div></div></div></td>
+      <td><span class="positive" style="font-size:0.75rem">▼ 割安</span></td>
+      <td class="mono">7.5x</td>
+      <td class="mono">27.8%</td>
+      <td style="text-align:left;font-size:0.72rem;color:var(--text-dim)">SNS×AI相乗効果。Q1'26に33%成長加速</td>
+    </tr>
+    <tr>
+      <td>Apple</td><td class="mono">AAPL</td>
+      <td class="mono">$7.46</td>
+      <td><div class="bar-wrap"><span class="neutral mono">32.4x</span><div class="bar"><div class="bar-fill" style="width:40%;background:#60a5fa"></div></div></div></td>
+      <td><span class="neutral" style="font-size:0.75rem">→ 同程度</span></td>
+      <td class="highlight mono">43.2x</td>
+      <td class="highlight mono">151.9%</td>
+      <td style="text-align:left;font-size:0.72rem;color:var(--text-dim)">高ROEは大規模自社株買いの効果。Services好調</td>
+    </tr>
+    <tr>
+      <td>Amazon</td><td class="mono">AMZN</td>
+      <td class="mono">$7.17</td>
+      <td><div class="bar-wrap"><span class="neutral mono">32.1x</span><div class="bar"><div class="bar-fill" style="width:39%;background:#60a5fa"></div></div></div></td>
+      <td><span class="neutral" style="font-size:0.75rem">→ 同程度</span></td>
+      <td class="mono">~6x</td>
+      <td class="mono">18.9%</td>
+      <td style="text-align:left;font-size:0.72rem;color:var(--text-dim)">AWS+28%成長。FCFはCapex急増で一時的に圧迫</td>
+    </tr>
+    <tr>
+      <td>Netflix</td><td class="mono">NFLX</td>
+      <td class="neutral mono">—<sup>*2</sup></td>
+      <td><div class="bar-wrap"><span class="negative mono">40.8x</span><div class="bar"><div class="bar-fill" style="width:50%;background:#f59e0b"></div></div></div></td>
+      <td><span class="negative" style="font-size:0.75rem">▲ やや割高</span></td>
+      <td class="mono">~15x</td>
+      <td class="mono">~37%</td>
+      <td style="text-align:left;font-size:0.72rem;color:var(--text-dim)">広告収入×会員成長。Warner買収断念で財務規律維持</td>
+    </tr>
+    <tr>
+      <td>Microsoft</td><td class="mono">MSFT</td>
+      <td class="mono">$13.64</td>
+      <td><div class="bar-wrap"><span class="positive mono">26.6x</span><div class="bar"><div class="bar-fill" style="width:32%;background:#10b981"></div></div></div></td>
+      <td><span class="positive" style="font-size:0.75rem">▼ やや割安</span></td>
+      <td class="mono">~9x</td>
+      <td class="mono">29.6%</td>
+      <td style="text-align:left;font-size:0.72rem;color:var(--text-dim)">Azure成長40%。OpenAI依存リスクも。利益率36%は最高水準</td>
+    </tr>
+    <tr>
+      <td>Alphabet</td><td class="mono">GOOGL</td>
+      <td class="mono">$10.81</td>
+      <td><div class="bar-wrap"><span class="neutral mono">29.0x</span><div class="bar"><div class="bar-fill" style="width:35%;background:#60a5fa"></div></div></div></td>
+      <td><span class="neutral" style="font-size:0.75rem">→ 同程度</span></td>
+      <td class="mono">~12x</td>
+      <td class="mono">~35%</td>
+      <td style="text-align:left;font-size:0.72rem;color:var(--text-dim)">Google Cloud+63%(Q1'26)。AI収益化が急加速</td>
+    </tr>
+    <tr>
+      <td>NVIDIA</td><td class="mono">NVDA</td>
+      <td class="mono">$4.94</td>
+      <td><div class="bar-wrap"><span class="negative mono">40.5x</span><div class="bar"><div class="bar-fill" style="width:49%;background:#f59e0b"></div></div></div></td>
+      <td><span class="negative" style="font-size:0.75rem">▲ やや割高</span></td>
+      <td class="mono">30.2x</td>
+      <td class="positive mono">101.5%</td>
+      <td style="text-align:left;font-size:0.72rem;color:var(--text-dim)">Forward PE~24x。利益率55%超。Blackwell需要旺盛</td>
+    </tr>
+    <tr>
+      <td>Broadcom</td><td class="mono">AVGO</td>
+      <td class="mono">$4.77</td>
+      <td><div class="bar-wrap"><span class="negative bold mono">81.4x</span><div class="bar"><div class="bar-fill" style="width:73%;background:#ef4444"></div></div></div></td>
+      <td><span class="negative" style="font-size:0.75rem">▲▲ 割高</span></td>
+      <td class="mono">~27x</td>
+      <td class="mono">33.4%</td>
+      <td style="text-align:left;font-size:0.72rem;color:var(--text-dim)">GAAP PERはVMware償却コスト含む。Non-GAAP~31x</td>
+    </tr>
+    <tr>
+      <td>Palantir</td><td class="mono">PLTR</td>
+      <td class="mono">$0.63</td>
+      <td><div class="bar-wrap"><span class="negative bold mono" style="color:#ef4444">227x</span><div class="bar"><div class="bar-fill" style="width:100%;background:#ef4444"></div></div></div></td>
+      <td><span class="negative bold" style="font-size:0.75rem">▲▲▲ 超割高</span></td>
+      <td class="negative mono">~59x</td>
+      <td class="mono">26.0%</td>
+      <td style="text-align:left;font-size:0.72rem;color:var(--red)">AI/国防需要の超長期成長期待。FY2026ガイダンス+61%</td>
+    </tr>
+    <tr>
+      <td>Micron</td><td class="mono">MU</td>
+      <td class="mono">$7.59</td>
+      <td><div class="bar-wrap"><span class="positive mono">27.2x</span><div class="bar"><div class="bar-fill" style="width:33%;background:#10b981"></div></div></div></td>
+      <td><span class="positive" style="font-size:0.75rem">▼ やや割安</span></td>
+      <td class="mono">~11x</td>
+      <td class="mono">39.8%</td>
+      <td style="text-align:left;font-size:0.72rem;color:var(--text-dim)">Forward PE~8x。HBM需要急増。市況回復で大幅増益</td>
+    </tr>
+    <tr class="sp500-row">
+      <td><strong class="highlight">S&amp;P500 平均</strong></td>
+      <td class="highlight mono">基準</td>
+      <td class="neutral">—</td>
+      <td><div class="bar-wrap"><span class="highlight bold mono">31.0x</span><div class="bar"><div class="bar-fill" style="width:38%;background:#f59e0b"></div></div></div></td>
+      <td><span class="highlight bold" style="font-size:0.75rem">← 基準値</span></td>
+      <td class="highlight mono">4.5x</td>
+      <td class="neutral mono">~18%</td>
+      <td style="text-align:left;font-size:0.72rem;color:var(--gold)">2026年5月時点 TTM実績PER（multpl.com）</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div>
+
+<!-- Tab 3: Chart -->
+<div id="tab-chart" class="hidden">
+<div class="chart-section">
+
+  <div class="chart-block">
+    <div class="chart-title">① 売上高（10億ドル）</div>
+    <div id="ch-revenue"></div>
+  </div>
+
+  <div class="chart-block">
+    <div class="chart-title">② 売上成長率（%）— 黄点線 = S&amp;P500平均（+6%）</div>
+    <div id="ch-growth"></div>
+  </div>
+
+  <div class="chart-block">
+    <div class="chart-title">③ 純利益率（%）— S&amp;P500平均（~11%）</div>
+    <div id="ch-margin"></div>
+  </div>
+
+  <div class="chart-block">
+    <div class="chart-title">④ ROE（%）— S&amp;P500平均（~18%）</div>
+    <div id="ch-roe"></div>
+  </div>
+
+  <div class="chart-block">
+    <div class="chart-title">⑤ PER（倍率）— 対数スケール / S&amp;P500（31x）</div>
+    <div id="ch-per"></div>
+    <div style="font-size:0.65rem;color:#475569;margin-top:4px;padding-left:80px">※ BaranthropicはPER超高銘柄を視覚化するため対数スケールを使用</div>
+  </div>
+
+</div>
+</div>
+
+<div class="note-box">
+  <strong>📋 データ出所・注記</strong><br>
+  <sup>*1</sup> Apple FY2025 = 2024年10月〜2025年9月 &nbsp;
+  <sup>*2</sup> Netflix EPS：出所間で数値が乖離（株式分割の可能性）。PER=40.8xは各社ソースで整合 &nbsp;
+  <sup>*3</sup> Microsoft FY2025 = 2024年7月〜2025年6月 &nbsp;
+  <sup>*4</sup> NVIDIA FY2026 = 2025年2月〜2026年1月（最新期）&nbsp;
+  <sup>*5</sup> Broadcom FY2025 = 2024年11月〜2025年10月 &nbsp;
+  <sup>*6</sup> Micron FY2025 = 2024年9月〜2025年8月<br>
+  <strong>出典：</strong>各社SEC 10-K/8-K/10-Q、stockanalysis.com、macrotrends.net、gurufocus.com、financecharts.com、stocktitan.net<br>
+  <strong>ROI→ROE：</strong>本表では「ROI」を <strong>ROE（Return on Equity：自己資本利益率）</strong> として掲載。Appleの高ROEは自社株買いにより自己資本が圧縮されているため。<br>
+  <strong>PBR：</strong>「~」表記は推計値（各社ROEとPERから算出 / macrotrends.net参照）。<strong>S&amp;P500参考値：</strong> PER 31.0x（multpl.com、2026年5月6日）、PBR 4.5x（gurufocus.com）、ROE ~18%、売上成長 +5〜7%
+</div>
+
+<script>
+function showTab(name, btn) {
+  ['overview','valuation','chart'].forEach(t => {
+    const el = document.getElementById('tab-' + t);
+    if (el) el.classList.add('hidden');
+  });
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  const target = document.getElementById('tab-' + name);
+  if (target) target.classList.remove('hidden');
+  if (btn) btn.classList.add('active');
+  if (name === 'chart') setTimeout(buildCharts, 50);
+}
+
+const companies = ['Meta','Apple','Amazon','Netflix','Microsoft','Alphabet','NVIDIA','Broadcom','Palantir','Micron'];
+const tickers = ['META','AAPL','AMZN','NFLX','MSFT','GOOGL','NVDA','AVGO','PLTR','MU'];
+const barColors = ['#a78bfa','#93c5fd','#60a5fa','#fcd34d','#60a5fa','#60a5fa','#34d399','#6ee7b7','#a78bfa','#6ee7b7'];
+
+const revenues = [201.0, 416.2, 716.9, 45.2, 281.7, 402.8, 215.9, 63.9, 4.5, 37.4];
+const growths  = [22, 6.4, 12.4, 16, 15, 15, 65, 24, 56, 49];
+const margins  = [30.1, 26.9, 10.8, 24.3, 36.1, 32.8, 55.6, 36.2, 35.7, 22.8];
+const roes     = [27.8, 151.9, 18.9, 37, 29.6, 35, 101.5, 33.4, 26.0, 39.8];
+const pers     = [21.2, 32.4, 32.1, 40.8, 26.6, 29.0, 40.5, 81.4, 227, 27.2];
+
+function mkRow(label, pct, value, color, isSP, spPct) {
+  const row = document.createElement('div');
+  row.className = 'bar-row';
+  const spLine = isSP ? '' : (spPct > 0 ? `<div class="bar-sp-line" style="left:${spPct}%"></div>` : '');
+  const lblClass = isSP ? 'bar-label sp' : 'bar-label';
+  const valColor = isSP ? '#f59e0b' : color;
+  row.innerHTML = `
+    <div class="${lblClass}">${label}</div>
+    <div class="bar-track">
+      <div class="bar-inner" style="width:${pct}%;background:${color};opacity:0.82"></div>
+      ${spLine}
+    </div>
+    <div class="bar-value" style="color:${valColor}">${value}</div>
+  `;
+  return row;
+}
+
+function buildCharts() {
+  buildRevenue();
+  buildGrowth();
+  buildMargin();
+  buildROE();
+  buildPER();
+}
+
+function buildRevenue() {
+  const el = document.getElementById('ch-revenue');
+  el.innerHTML = '';
+  const mx = Math.max(...revenues);
+  companies.forEach((c, i) => {
+    el.appendChild(mkRow(c, revenues[i]/mx*92, '$'+revenues[i]+'B', barColors[i], false, 0));
+  });
+}
+
+function buildGrowth() {
+  const el = document.getElementById('ch-growth');
+  el.innerHTML = '';
+  const mx = Math.max(...growths);
+  const spVal = 6;
+  const spPct = spVal/mx*90;
+  companies.forEach((c, i) => {
+    const pct = growths[i]/mx*90;
+    const col = growths[i] > spVal ? '#10b981' : '#64748b';
+    el.appendChild(mkRow(c, pct, '+'+growths[i]+'%', col, false, spPct));
+  });
+  // S&P500 row
+  el.appendChild(mkRow('S&P500', spPct, '~6%', '#f59e0b', true, 0));
+}
+
+function buildMargin() {
+  const el = document.getElementById('ch-margin');
+  el.innerHTML = '';
+  const mx = Math.max(...margins);
+  const spVal = 11;
+  const spPct = spVal/mx*90;
+  companies.forEach((c, i) => {
+    const pct = margins[i]/mx*90;
+    const col = margins[i] > spVal ? '#10b981' : '#64748b';
+    el.appendChild(mkRow(c, pct, margins[i]+'%', col, false, spPct));
+  });
+  el.appendChild(mkRow('S&P500', spPct, '~11%', '#f59e0b', true, 0));
+}
+
+function buildROE() {
+  const el = document.getElementById('ch-roe');
+  el.innerHTML = '';
+  const mx = Math.max(...roes);
+  const spVal = 18;
+  const spPct = spVal/mx*90;
+  companies.forEach((c, i) => {
+    const pct = roes[i]/mx*90;
+    const col = roes[i] > spVal ? '#10b981' : '#64748b';
+    const disp = roes[i] > 100 ? roes[i]+'%*' : roes[i]+'%';
+    el.appendChild(mkRow(c, pct, disp, col, false, spPct));
+  });
+  el.appendChild(mkRow('S&P500', spPct, '~18%', '#f59e0b', true, 0));
+}
+
+function buildPER() {
+  const el = document.getElementById('ch-per');
+  el.innerHTML = '';
+  const logMax = Math.log10(Math.max(...pers));
+  const spVal = 31;
+  const spPct = Math.log10(spVal)/logMax*88;
+  companies.forEach((c, i) => {
+    const pct = Math.log10(pers[i])/logMax*88;
+    const col = pers[i] < spVal ? '#10b981' : pers[i] > 80 ? '#ef4444' : '#f59e0b';
+    el.appendChild(mkRow(c, pct, pers[i]+'x', col, false, spPct));
+  });
+  el.appendChild(mkRow('S&P500', spPct, '31x', '#f59e0b', true, 0));
+}
+</script>
+
+</body>
+</html>
